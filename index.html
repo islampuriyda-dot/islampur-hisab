@@ -13,7 +13,9 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:var(--bg);color:#1b2630;font-size:16px}
 header{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain}
+.logo{width:52px;height:52px;border-radius:50%;background:#fff;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover;transform:scale(1.4)}
+.logout{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
 header h1{font-size:17px;margin:0}
 header small{display:block;font-size:12px;opacity:.85}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff;border-bottom:1px solid #dde4ec;position:sticky;top:68px;z-index:4}
@@ -51,8 +53,9 @@ button.copy{background:#eef4fa;color:var(--blue);border:1px solid #cfd9e3;border
 <body>
 
 <header>
-  <img src="logo.png" alt="">
+  <div class="logo"><img src="logo.png" alt=""></div>
   <div><h1>ইসলামপুর যুব উন্নয়ন সংঘ</h1><small>ঐক্য · শৃঙ্খলা · সংস্কার</small></div>
+  <button id="logoutBtn" class="logout hide">বের হন</button>
 </header>
 
 <!-- লগইন -->
@@ -61,7 +64,7 @@ button.copy{background:#eef4fa;color:var(--blue);border:1px solid #cfd9e3;border
     <h2>লগইন</h2>
     <form id="loginForm">
       <label><input type="radio" name="kind" value="member" checked> সদস্য</label>
-      <label><input type="radio" name="kind" value="staff"> দায়িত্বপ্রাপ্ত (অর্থ / প্রচার / সভাপতি)</label>
+      <label><input type="radio" name="kind" value="staff"> দায়িত্বপ্রাপ্ত (অর্থ / উপদেষ্টা / প্রচার)</label>
       <label>সদস্য নম্বর / ইউজারনেম</label>
       <input name="id" required autocomplete="username">
       <label>পিন</label>
@@ -104,7 +107,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const bn = n => Number(n || 0).toLocaleString('bn-BD');
 const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 const mLabel = k => { const [y, m] = k.split('-'); return MONTHS[Number(m) - 1] + ' ' + bn(y); };
-const show = id => { ['login','changePin','app'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); };
+const show = id => {
+  ['login','changePin','app'].forEach(x => $('#' + x).classList.toggle('hide', x !== id));
+  $('#logoutBtn').classList.toggle('hide', id === 'login');
+};
 
 async function api(action, body = {}) {
   const res = await fetch(API_URL, {
@@ -405,6 +411,17 @@ async function refresh(msg) {
     setTimeout(() => box.remove(), 2500);
   }
 }
+
+/* ---------- লগআউট ---------- */
+$('#logoutBtn').addEventListener('click', async () => {
+  try { await api('logout'); } catch (e) { /* সেশন আগেই শেষ হলেও সমস্যা নেই */ }
+  Object.assign(S, { token: null, role: null, name: null, id: null, data: null, tab: 'home' });
+  $('#loginMsg').innerHTML = '';
+  $('#tabs').innerHTML = '';
+  $('#view').innerHTML = '';
+  $('#loginForm').reset();
+  show('login');
+});
 
 show('login');
 </script>
