@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e4d7b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="যুব উন্নয়ন হিসাব">
+<link rel="apple-touch-icon" href="logo.png">
+<title>ইসলামপুর যুব উন্নয়ন সংঘ - হিসাব</title>
+<style>
+:root{--blue:#1e4d7b;--green:#1f8a4c;--red:#c0392b;--bg:#f4f7fa;--muted:#6b7785}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Bengali","Kalpurush",system-ui,sans-serif;background:var(--bg);color:#1b2630;font-size:16px}
+header{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain}
+header h1{font-size:17px;margin:0}
+header small{display:block;font-size:12px;opacity:.85}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff;border-bottom:1px solid #dde4ec;position:sticky;top:68px;z-index:4}
+nav button{flex:none;border:1px solid #cfd9e3;background:#fff;border-radius:20px;padding:6px 12px;font-size:14px;color:var(--blue)}
+nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{padding:12px;max-width:720px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid #eef2f6;text-align:left;vertical-align:top}
+tr.click{cursor:pointer}
+.ok{color:var(--green);font-weight:600}
+.due{color:var(--red);font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cfd9e3;border-radius:8px;font-size:16px;margin:4px 0 10px;background:#fff}
+label{font-size:14px;display:block}
+button.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;width:100%;margin-top:4px}
+button.btn.alt{background:var(--blue)}
+button.copy{background:#eef4fa;color:var(--blue);border:1px solid #cfd9e3;border-radius:6px;padding:6px 10px;font-size:13px}
+.msg{padding:10px;border-radius:8px;margin:8px 0;font-size:14px}
+.err{background:#fdecea;color:var(--red)}
+.good{background:#e8f6ee;color:var(--green)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.mo{border-radius:8px;padding:8px 4px;text-align:center;font-size:12px;background:#f0f3f7}
+.mo.ok{background:#e8f6ee;color:var(--green)}
+.mo.due{background:#fdecea;color:var(--red)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat div{background:#f0f6fb;border-radius:10px;padding:10px;text-align:center;font-size:13px}
+.stat b{display:block;font-size:20px;color:var(--blue)}
+.hide{display:none!important}
+.pay{border:1px solid #e1e8f0;border-radius:10px;padding:12px;margin-bottom:10px}
+.pay .num{font-size:20px;font-weight:700;color:var(--blue);letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="">
+  <div><h1>ইসলামপুর যুব উন্নয়ন সংঘ</h1><small>ঐক্য · শৃঙ্খলা · সংস্কার</small></div>
+</header>
+
+<!-- লগইন -->
+<main id="login" class="hide">
+  <div class="card">
+    <h2>লগইন</h2>
+    <form id="loginForm">
+      <label><input type="radio" name="kind" value="member" checked> সদস্য</label>
+      <label><input type="radio" name="kind" value="staff"> দায়িত্বপ্রাপ্ত (অর্থ / প্রচার / সভাপতি)</label>
+      <label>সদস্য নম্বর / ইউজারনেম</label>
+      <input name="id" required autocomplete="username">
+      <label>পিন</label>
+      <input name="pin" type="password" inputmode="numeric" required autocomplete="current-password">
+      <button class="btn" type="submit">প্রবেশ করুন</button>
+      <div id="loginMsg"></div>
+    </form>
+    <p class="muted">সদস্যরা শুধু দেখতে পারবেন, কোনো পরিবর্তন করতে পারবেন না। পরিবর্তনের অধিকার শুধু দায়িত্বপ্রাপ্তদের।</p>
+  </div>
+</main>
+
+<!-- পিন বদলানো -->
+<main id="changePin" class="hide">
+  <div class="card">
+    <h2>নতুন পিন ঠিক করুন</h2>
+    <p class="muted">প্রথম লগইনে আপনার নিজের পিন ঠিক করতে হবে (৪ থেকে ৬ সংখ্যা)।</p>
+    <form id="pinForm">
+      <label>নতুন পিন</label>
+      <input name="newPin" type="password" inputmode="numeric" pattern="\d{4,6}" required>
+      <button class="btn" type="submit">সংরক্ষণ</button>
+      <div id="pinMsg"></div>
+    </form>
+  </div>
+</main>
+
+<!-- মূল অ্যাপ -->
+<div id="app" class="hide">
+  <nav id="tabs"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ==== সেটআপ: Apps Script-এর Web app URL এখানে বসান ==== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxXiZWK1eZxmAElhYMFQeW2cWNnXushWj1iU2brw7YUnxYd0-j4Ol-MB4rVXOzE-G_ODg/exec';
+
+const S = { token: null, role: null, name: null, id: null, data: null, tab: 'home' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn = n => Number(n || 0).toLocaleString('bn-BD');
+const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const mLabel = k => { const [y, m] = k.split('-'); return MONTHS[Number(m) - 1] + ' ' + bn(y); };
+const show = id => { ['login','changePin','app'].forEach(x => $('#' + x).classList.toggle('hide', x !== id)); };
+
+async function api(action, body = {}) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, token: S.token, ...body })
+  });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.msg || 'সমস্যা হয়েছে');
+  return j;
+}
+
+/* ---------- লগইন ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  $('#loginMsg').innerHTML = '';
+  try {
+    const r = await api('login', { kind: f.get('kind'), id: f.get('id').trim(), pin: f.get('pin') });
+    Object.assign(S, { token: r.token, role: r.role, name: r.name, id: f.get('id').trim() });
+    if (r.mustChange) { show('changePin'); return; }
+    await loadApp();
+  } catch (err) {
+    $('#loginMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
+  }
+});
+
+$('#pinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    await api('changePin', { newPin: f.get('newPin') });
+    await loadApp();
+  } catch (err) {
+    $('#pinMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`;
+  }
+});
+
+/* ---------- অ্যাপ লোড ও ট্যাব ---------- */
+async function loadApp() {
+  const r = await api('dashboard');
+  S.data = r.data;
+  show('app');
+  buildTabs();
+  render();
+}
+
+function buildTabs() {
+  const isStaff = S.role !== 'member';
+  const tabs = [
+    ['home', 'প্রথম পাতা'],
+    ['members', 'সদস্য তালিকা'],
+    ['me', 'আমার পাতা'],
+    ['projects', 'প্রকল্প'],
+    ['pay', 'পেমেন্ট নম্বর'],
+    ['expenses', 'খরচ']
+  ];
+  if (S.role === 'finance') tabs.push(['finance', 'অর্থ এন্ট্রি']);
+  if (S.role === 'prachar' || S.role === 'admin') tabs.push(['prachar', 'প্রচার']);
+  if (S.role === 'admin') tabs.push(['admin', 'শ্রেণি ব্যবস্থাপনা']);
+  if (!isStaff && !S.data.me) tabs.splice(2, 1);
+  $('#tabs').innerHTML = tabs.map(([k, l]) =>
+    `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('');
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('button[data-t]');
+    if (!b) return;
+    S.tab = b.dataset.t;
+    buildTabs();
+    render();
+  };
+}
+
+function render() {
+  const v = $('#view');
+  const d = S.data;
+  const views = {
+    home: homeView, members: membersView, me: meView, projects: projectsView,
+    pay: payView, expenses: expensesView, finance: financeView, prachar: pracharView, admin: adminView
+  };
+  v.innerHTML = (views[S.tab] || homeView)();
+  bindActions();
+}
+
+/* ---------- ভিউ ---------- */
+function homeView() {
+  const s = S.data.summary;
+  const active = S.data.projects.filter(p => p.status !== 'সম্পন্ন');
+  return `
+    <div class="card"><h2>সারসংক্ষেপ (জুন ২০২৬ থেকে)</h2>
+      <div class="stat">
+        <div>চাঁদা আদায়<b>৳${bn(s.subs)}</b></div>
+        <div>অনুদান<b>৳${bn(s.donations)}</b></div>
+        <div>মোট খরচ<b>৳${bn(s.expenses)}</b></div>
+        <div>হাতে আছে<b>৳${bn(s.balance)}</b></div>
+      </div>
+    </div>
+    <div class="card"><h2>চলমান প্রকল্প</h2>
+      ${active.length ? active.map(p => `<p><b>${esc(p.name)}</b> <span class="muted">(${esc(p.status)})</span><br>${esc(p.description)}</p>`).join('') : '<p class="muted">কোনো চলমান প্রকল্প নেই</p>'}
+    </div>`;
+}
+
+function membersView() {
+  const rows = S.data.members.map(m => `
+    <tr class="click" data-member="${esc(m.member_id)}">
+      <td>${esc(m.name)}<div class="muted">${esc(m.designation)}</div></td>
+      <td>${esc(m.class || 'ঠিক করা নেই')}</td>
+      <td>${m.owedMonths ? `<span class="due">${bn(m.owedMonths)} মাস বকেয়া</span>` : '<span class="ok">ঠিক আছে</span>'}</td>
+    </tr>`).join('');
+  return `
+    <div class="card"><h2>সদস্য তালিকা (${bn(S.data.members.length)} জন)</h2>
+      <table><tr><th>নাম ও পদবি</th><th>শ্রেণি</th><th>অবস্থা</th></tr>${rows}</table>
+    </div>
+    <div class="card" id="memberDetail"><p class="muted">কোনো সদস্যের নামে ক্লিক করলে তার মাসভিত্তিক চাঁদা দেখা যাবে।</p></div>`;
+}
+
+function monthGrid(m) {
+  return `<div class="months">${m.status.map(x =>
+    `<div class="mo ${x.ok ? 'ok' : 'due'}">${mLabel(x.month)}<br>${x.ok ? 'দেওয়া' : 'বাকি'}</div>`).join('')}</div>`;
+}
+
+function memberDetailHtml(m) {
+  return `<h2>${esc(m.name)} <span class="muted">· ${esc(m.class || 'শ্রেণি ঠিক করা নেই')}</span></h2>
+    <p>${m.owedMonths ? `<span class="due">বকেয়া ${bn(m.owedMonths)} মাস, মোট ৳${bn(m.owedAmount)}</span>` : '<span class="ok">কোনো বকেয়া নেই</span>'}</p>
+    ${m.rate ? monthGrid(m) : '<p class="muted">এই সদস্যের চাঁদা ধার্য নেই</p>'}`;
+}
+
+function meView() {
+  const m = S.data.me;
+  if (!m) return '<div class="card"><p class="muted">আপনার নামে সদস্য তালিকা পাওয়া যায়নি।</p></div>';
+  return `<div class="card">${memberDetailHtml(m)}</div>`;
+}
+
+function projectsView() {
+  if (!S.data.projects.length) return '<div class="card"><p class="muted">এখনো কোনো প্রকল্প নেই</p></div>';
+  return S.data.projects.map(p => `
+    <div class="card">
+      <h2>${esc(p.name)} <span class="muted">(${esc(p.status)})</span></h2>
+      <p>${esc(p.description)}</p>
+      ${p.target ? `<p class="muted">লক্ষ্যমাত্রা: ৳${bn(p.target)}</p>` : ''}
+      <button class="btn alt" data-go="pay">অনুদান দিন</button>
+    </div>`).join('');
+}
+
+function payView() {
+  if (!S.data.payments.length) return '<div class="card"><p class="muted">পেমেন্ট নম্বর এখনো যোগ করা হয়নি</p></div>';
+  return S.data.payments.map(p => `
+    <div class="pay">
+      <div class="muted">${esc(p.label)}</div>
+      <div class="num">${esc(p.number)}</div>
+      <div class="muted">${esc(p.purpose)}</div>
+      <button class="copy" data-copy="${esc(p.number)}">নম্বর কপি করুন</button>
+    </div>`).join('');
+}
+
+function expensesView() {
+  const rows = S.data.expenses.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>৳${bn(x.amount)}</td><td class="muted">${esc(x.note)}</td></tr>`).join('');
+  return `<div class="card"><h2>মাসিক খরচ</h2>
+    ${rows ? `<table><tr><th>তারিখ</th><th>খাত</th><th>পরিমাণ</th><th>বিবরণ</th></tr>${rows}</table>` : '<p class="muted">এখনো কোনো খরচ নেই</p>'}
+  </div>`;
+}
+
+function financeView() {
+  const members = S.data.members.map(m => `<option value="${esc(m.member_id)}">${esc(m.name)}</option>`).join('');
+  const months = S.data.months.slice().reverse().map(k => `<option value="${k}">${mLabel(k)}</option>`).join('');
+  const projects = `<option value="">কোনো প্রকল্প নয় (সাধারণ)</option>` +
+    S.data.projects.map(p => `<option value="${esc(p.project_id)}">${esc(p.name)}</option>`).join('');
+  return `
+    <div class="card"><h2>চাঁদা এন্ট্রি</h2>
+      <form data-form="addSub">
+        <label>সদস্য</label><select name="member_id">${members}</select>
+        <label>মাস</label><select name="month">${months}</select>
+        <label>পরিমাণ (টাকা)</label><input name="amount" type="number" min="1" required>
+        <label>নোট (ঐচ্ছিক)</label><input name="note">
+        <button class="btn" type="submit">যুক্ত করুন</button>
+      </form>
+    </div>
+    <div class="card"><h2>অনুদান এন্ট্রি</h2>
+      <form data-form="addDonation">
+        <label>দাতার নাম</label><input name="donor_name" required>
+        <label><input type="checkbox" name="show_name" style="width:auto"> নাম প্রকাশ করতে চান</label>
+        <label>প্রকল্প</label><select name="project_id">${projects}</select>
+        <label>পরিমাণ (টাকা)</label><input name="amount" type="number" min="1" required>
+        <button class="btn" type="submit">যুক্ত করুন</button>
+      </form>
+    </div>
+    <div class="card"><h2>খরচ এন্ট্রি</h2>
+      <form data-form="addExpense">
+        <label>খাত</label><input name="category" placeholder="যেমন ভাড়া, বিদ্যুৎ, অনুষ্ঠান" required>
+        <label>প্রকল্প</label><select name="project_id">${projects}</select>
+        <label>পরিমাণ (টাকা)</label><input name="amount" type="number" min="1" required>
+        <label>বিবরণ</label><input name="note">
+        <button class="btn" type="submit">যুক্ত করুন</button>
+      </form>
+    </div>
+    <div class="card"><h2>পেমেন্ট নম্বর যোগ</h2>
+      <form data-form="savePayment">
+        <label>নাম (যেমন বিকাশ - চাঁদা)</label><input name="label" required>
+        <label>নম্বর</label><input name="number" inputmode="numeric" required>
+        <label>কাজ (চাঁদা / প্রকল্প)</label><input name="purpose">
+        <button class="btn" type="submit">যুক্ত করুন</button>
+      </form>
+    </div>
+    <div class="card"><h2>প্রকল্পের লক্ষ্যমাত্রা</h2>
+      <form data-form="saveProject">
+        <label>প্রকল্প</label><select name="project_id">${S.data.projects.map(p => `<option value="${esc(p.project_id)}">${esc(p.name)}</option>`).join('')}</select>
+        <label>লক্ষ্যমাত্রা (টাকা)</label><input name="target" type="number" min="0">
+        <button class="btn" type="submit">সংরক্ষণ</button>
+      </form>
+    </div>`;
+}
+
+function pracharView() {
+  const projects = S.data.projects.map(p => `<option value="${esc(p.project_id)}">${esc(p.name)}</option>`).join('');
+  return `
+    <div class="card"><h2>প্রকল্প / ঘোষণা সম্পাদনা</h2>
+      <form data-form="saveProject">
+        <label>প্রকল্প (নতুনের জন্য খালি রাখুন)</label>
+        <select name="project_id"><option value="">নতুন প্রকল্প</option>${projects}</select>
+        <label>নাম</label><input name="name" required>
+        <label>অবস্থা</label>
+        <select name="status"><option>চলমান</option><option>সম্পন্ন</option><option>পরিকল্পনাধীন</option></select>
+        <label>বিবরণ ও আহ্বান</label><textarea name="description" rows="5"></textarea>
+        <button class="btn" type="submit">সংরক্ষণ</button>
+      </form>
+      <p class="muted">টাকার অঙ্ক বা পেমেন্ট নম্বর এই পাতা থেকে বদলানো যাবে না।</p>
+    </div>`;
+}
+
+function adminView() {
+  const rows = S.data.members.map(m => `
+    <tr><td>${esc(m.name)}<div class="muted">${esc(m.designation)}</div></td>
+    <td><select data-class="${esc(m.member_id)}" style="margin:0">
+      <option value="">ঠিক করা নেই</option>
+      ${S.data.classes.map(c => `<option ${c === m.class ? 'selected' : ''}>${c}</option>`).join('')}
+    </select></td></tr>`).join('');
+  return `<div class="card"><h2>সদস্যের শ্রেণি</h2>
+    <p class="muted">শ্রেণি বদলালে পরের মাস থেকে চাঁদার হিসাব বদলাবে। অর্থ বিভাগ শ্রেণি বদলাতে পারবে না।</p>
+    <table>${rows}</table></div>`;
+}
+
+/* ---------- ইভেন্ট ---------- */
+function bindActions() {
+  const v = $('#view');
+
+  v.onclick = async e => {
+    const row = e.target.closest('tr[data-member]');
+    if (row) {
+      const m = S.data.members.find(x => x.member_id === row.dataset.member);
+      $('#memberDetail').innerHTML = memberDetailHtml(m);
+      return;
+    }
+    const copy = e.target.closest('button[data-copy]');
+    if (copy) {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+      copy.textContent = 'কপি হয়েছে';
+      return;
+    }
+    const go = e.target.closest('button[data-go]');
+    if (go) { S.tab = go.dataset.go; buildTabs(); render(); }
+  };
+
+  v.onchange = async e => {
+    const sel = e.target.closest('select[data-class]');
+    if (!sel) return;
+    try {
+      await api('setClass', { member_id: sel.dataset.class, class: sel.value });
+      await refresh('শ্রেণি বদলানো হয়েছে');
+    } catch (err) { alert(err.message); }
+  };
+
+  v.onsubmit = async e => {
+    e.preventDefault();
+    const form = e.target;
+    const action = form.dataset.form;
+    if (!action) return;
+    const body = Object.fromEntries(new FormData(form).entries());
+    body.show_name = form.querySelector('[name=show_name]')?.checked === true;
+    if (action === 'saveProject' && !body.name) delete body.name;
+    try {
+      const r = await api(action, body);
+      await refresh(r.msg);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+}
+
+async function refresh(msg) {
+  const r = await api('dashboard');
+  S.data = r.data;
+  buildTabs();
+  render();
+  if (msg) {
+    const box = document.createElement('div');
+    box.className = 'msg good';
+    box.textContent = msg;
+    $('#view').prepend(box);
+    setTimeout(() => box.remove(), 2500);
+  }
+}
+
+show('login');
+</script>
+</body>
+</html>
